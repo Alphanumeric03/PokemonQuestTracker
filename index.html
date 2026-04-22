@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PQ Tracker — by Alphanum</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a14;
+  --surface: #13132b;
+  --surface2: #0f0f22;
+  --border: #252545;
+  --accent: #ffcb05;
+  --accent2: #ff4444;
+  --accent3: #3dc7e0;
+  --green: #4caf50;
+  --text: #eeeeff;
+  --muted: #7777aa;
+  --hp-color: #ff5555;
+  --atk-color: #5599ff;
+  --normal-c: #999;
+  --bronze-c: #cd7f32;
+  --silver-c: #c0c0c0;
+  --gold-c: #ffd700;
+  --r: 10px;
+  --rlg: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* pokeball bg pattern */
+body::before {
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 28%, #ffffff04 29%, #ffffff04 50%, transparent 51%),
+    radial-gradient(circle at 50% 50%, transparent 48%, #ffffff03 49%);
+  background-size:120px 120px;
+  opacity:.4;
+}
+.wrap{position:relative;z-index:1}
+
+/* header */
+header{
+  background:linear-gradient(135deg,#1a1a3a 0%,#0d0d20 100%);
+  border-bottom:3px solid var(--accent);
+  padding:1rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  position:relative;overflow:hidden;
+}
+header::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:160px;height:160px;border-radius:50%;
+  border:3px solid rgba(255,203,5,.15);
+  box-shadow:0 0 0 20px rgba(255,203,5,.05),0 0 0 40px rgba(255,203,5,.03);
+  pointer-events:none;
+}
+.logo-area{display:flex;flex-direction:column;gap:4px}
+.logo{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--accent);line-height:1.8;letter-spacing:.03em}
+.logo .quest{color:var(--accent3)}
+.by-line{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.by-line span{color:var(--accent)}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* type-badge stripe under header */
+.type-stripe{
+  display:flex;height:5px;
+  background:linear-gradient(90deg,
+    #ff5959 0%,#ff8c00 14%,#ffcb05 28%,#78c850 42%,
+    #6890f0 56%,#98d8d8 70%,#a040a0 84%,#f8d030 100%);
+}
+
+/* buttons */
+.btn{
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
+  padding:8px 16px;border-radius:var(--r);border:1.5px solid var(--border);
+  background:var(--surface2);color:var(--text);cursor:pointer;transition:all .15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#1a1200;border-color:var(--accent)}
+.btn.primary:hover{background:#ffe033}
+.btn.danger{border-color:var(--accent2);color:var(--accent2)}
+.btn.danger:hover{background:rgba(255,68,68,.12)}
+.btn.sm{font-size:11px;padding:4px 10px}
+
+/* toolbar */
+.toolbar{
+  padding:.9rem 1.5rem;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  background:var(--surface2);border-bottom:1px solid var(--border);
+  position:relative;z-index:1;
+}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap input{
+  width:100%;padding:8px 12px 8px 36px;font-family:'Nunito',sans-serif;
+  font-size:13px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);transition:border-color .15s;
+}
+.search-wrap input:focus{outline:none;border-color:var(--accent)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.sort-sel{
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;
+  padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);cursor:pointer;
+}
+.sort-sel:focus{outline:none;border-color:var(--accent)}
+.count-badge{
+  font-size:12px;font-weight:700;padding:4px 12px;
+  background:rgba(255,203,5,.12);border:1px solid rgba(255,203,5,.3);
+  border-radius:99px;color:var(--accent);
+  font-family:'Press Start 2P',monospace;font-size:9px;
+}
+
+/* grid */
+.grid{padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;position:relative;z-index:1}
+.empty{text-align:center;padding:5rem 1rem;color:var(--muted);grid-column:1/-1}
+.empty-icon{font-size:48px;margin-bottom:1rem}
+.empty p{font-size:13px}
+
+/* card */
+.card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--rlg);overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  opacity:0;transition:opacity .2s;
+}
+.card:hover{border-color:#3535aa;transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.card:hover::before{opacity:1}
+.card-top{
+  padding:12px 14px;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(255,203,5,.04),transparent);
+}
+.poke-name{font-size:16px;font-weight:800;letter-spacing:.02em}
+.poke-num{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);margin-top:2px}
+.card-actions{display:flex;gap:6px}
+.stats-row{display:flex;padding:10px 14px;gap:8px;border-bottom:1px solid var(--border)}
+.stat-block{flex:1;background:var(--surface2);border-radius:var(--r);padding:8px 10px;border:1px solid transparent;transition:border-color .15s}
+.stat-block:hover{border-color:var(--border)}
+.stat-block .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.stat-block .val{font-size:20px;font-weight:800;line-height:1}
+.stat-block .sub{font-size:10px;color:var(--muted);margin-top:2px}
+.stat-block.hp .lbl,.stat-block.hp .val{color:var(--hp-color)}
+.stat-block.atk .lbl,.stat-block.atk .val{color:var(--atk-color)}
+.stat-block.bingo .lbl{color:var(--accent3)}
+.bingo-dots{display:flex;gap:5px;margin-top:5px}
+.bingo-dot{width:13px;height:13px;border-radius:50%;background:var(--border);border:1.5px solid #353565}
+.bingo-dot.on{background:var(--accent3);border-color:var(--accent3);box-shadow:0 0 8px var(--accent3)}
+.card-body{padding:10px 14px}
+.section-lbl{
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);
+  margin:8px 0 5px;font-family:'Press Start 2P',monospace;
+}
+.stones-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.stone-pill{
+  display:flex;align-items:center;gap:4px;padding:3px 9px;
+  border-radius:99px;font-size:11px;font-weight:700;border:1.5px solid transparent;
+}
+.stone-pill.normal{background:rgba(136,136,136,.15);border-color:#444;color:#999}
+.stone-pill.bronze{background:rgba(205,127,50,.15);border-color:var(--bronze-c);color:var(--bronze-c)}
+.stone-pill.silver{background:rgba(192,192,192,.15);border-color:var(--silver-c);color:var(--silver-c)}
+.stone-pill.gold{background:rgba(255,215,0,.15);border-color:var(--gold-c);color:var(--gold-c);text-shadow:0 0 8px rgba(255,215,0,.4)}
+.none-txt{font-size:11px;color:var(--muted);font-style:italic}
+.move-block{background:var(--surface2);border-radius:var(--r);padding:8px 10px;margin-bottom:6px;border-left:2px solid var(--accent3)}
+.move-title{font-size:12px;font-weight:800;margin-bottom:5px;display:flex;gap:6px;align-items:center}
+.move-slots-lbl{font-size:10px;font-weight:600;color:var(--muted)}
+.sockets-row{display:flex;flex-wrap:wrap;gap:4px}
+.socket-chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--r);border:1px solid var(--border);color:var(--muted)}
+.socket-chip.filled{border-color:var(--accent);color:var(--accent);background:rgba(255,203,5,.1)}
+
+/* modal */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:1rem;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--rlg);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
+  padding:1.5rem;position:relative;
+}
+.modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rlg) var(--rlg) 0 0;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent));
+}
+.modal h2{font-size:13px;font-family:'Press Start 2P',monospace;color:var(--accent);margin-bottom:1.25rem;line-height:1.7}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;font-family:'Press Start 2P',monospace}
+.form-group input,.form-group select{
+  width:100%;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;
+  padding:8px 10px;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);transition:border-color .15s;
+}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent)}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.sec-head{font-size:11px;font-weight:800;color:var(--text);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.stone-entry{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.stone-entry select{flex:2;font-size:12px}
+.stone-entry input{width:70px;font-size:12px}
+.add-stone-row{display:flex;gap:6px;align-items:center;margin-top:6px;padding:8px;background:var(--surface2);border-radius:var(--r);border:1px dashed var(--border)}
+.add-stone-row select{flex:2;font-size:12px}
+.add-stone-row input{width:70px;font-size:12px}
+.move-form-block{background:var(--surface2);border-radius:var(--r);padding:10px;margin-bottom:8px;border-left:2px solid var(--accent3)}
+.sock-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sock-row select{flex:1;min-width:110px;font-size:11px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+
+/* footer */
+footer{
+  text-align:center;padding:1.5rem;color:var(--muted);font-size:11px;
+  border-top:1px solid var(--border);margin-top:2rem;position:relative;z-index:1;
+}
+footer span{color:var(--accent);font-weight:700}
+
+/* toast */
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--surface);border:1.5px solid var(--accent);
+  color:var(--accent);font-size:12px;font-weight:700;font-family:'Press Start 2P',monospace;
+  padding:10px 20px;border-radius:99px;z-index:500;
+  opacity:0;transition:all .25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+select option{background:var(--surface2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo-area">
+    <div class="logo">⚔ POKEMON<br><span class="quest">QUEST</span> TRACKER</div>
+    <div class="by-line">by <span>Alphanum</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="exportData()">💾 Save file</button>
+    <button class="btn" onclick="document.getElementById('file-in').click()">📂 Load file</button>
+    <input type="file" id="file-in" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+<div class="type-stripe"></div>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="Search your roster..." oninput="render()">
+  </div>
+  <select class="sort-sel" id="sort" onchange="render()">
+    <option value="name">Sort: Name</option>
+    <option value="hp">Sort: HP ↓</option>
+    <option value="atk">Sort: ATK ↓</option>
+    <option value="added">Sort: Recently added</option>
+  </select>
+  <span class="count-badge" id="badge">0 MON</span>
+  <button class="btn primary" onclick="openAdd()">+ Add Pokémon</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>made by <span>Alphanum</span> · Pokémon Quest fan tracker · not affiliated with Nintendo / Game Freak</footer>
+
+</div><!-- /wrap -->
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="mtitle">ADD POKEMON</h2>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="f-name" placeholder="e.g. Charizard">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>HP total</label>
+        <input type="number" id="f-hp" placeholder="e.g. 2500" min="0">
+      </div>
+      <div class="form-group">
+        <label>ATK total</label>
+        <input type="number" id="f-atk" placeholder="e.g. 1800" min="0">
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="sec-head">Power charm stones</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Add each stone — raw stats auto-calculate from the total stone values.</p>
+    <div id="stones-list"></div>
+    <div class="add-stone-row">
+      <select id="ns-type">
+        <option value="hp-normal">❤ HP — normal</option>
+        <option value="hp-bronze">❤ HP — bronze</option>
+        <option value="hp-silver">❤ HP — silver</option>
+        <option value="hp-gold">❤ HP — gold</option>
+        <option value="atk-normal">👊 ATK — normal</option>
+        <option value="atk-bronze">👊 ATK — bronze</option>
+        <option value="atk-silver">👊 ATK — silver</option>
+        <option value="atk-gold">👊 ATK — gold</option>
+      </select>
+      <input type="number" id="ns-val" placeholder="value" min="0">
+      <button class="btn sm primary" onclick="addStone()">Add</button>
+    </div>
+
+    <hr class="divider">
+    <div class="sec-head">
+      Bingo lines
+      <select id="f-bingo" style="width:80px;font-size:13px;padding:4px 8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text)">
+        <option>0</option><option>1</option><option>2</option><option>3</option>
+      </select>
+    </div>
+
+    <hr class="divider">
+    <div class="sec-head">Moves</div>
+    <div id="moves-sec"></div>
+    <button class="btn sm" id="add-move-btn" onclick="addMove()" style="margin-top:6px">+ Add move 2</button>
+
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveEntry()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MS = ['Broadburst','Scattershot','Sharing','Stay Strong','Wait Less','Whack-Whack'];
+let data = JSON.parse(localStorage.getItem('pq_alphanum') || '[]');
+let editId = null, tStones = [], tMoves = [];
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const stoneSum = (st, pre) => st.filter(s=>s.type.startsWith(pre)).reduce((a,s)=>a+(+s.val||0),0);
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function saveLocal(){localStorage.setItem('pq_alphanum',JSON.stringify(data))}
+
+function exportData(){
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='pq-tracker-alphanum.json';a.click();URL.revokeObjectURL(a.href);
+  toast('SAVED!');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!Array.isArray(d))throw 0;
+      data=d;saveLocal();render();
+      toast('LOADED '+data.length+' MON!');
+    }catch{toast('BAD FILE!');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const by=document.getElementById('sort').value;
+  let items=data.filter(p=>p.name.toLowerCase().includes(q));
+  if(by==='hp')items.sort((a,b)=>(b.hp||0)-(a.hp||0));
+  else if(by==='atk')items.sort((a,b)=>(b.atk||0)-(a.atk||0));
+  else if(by==='added')items.sort((a,b)=>b.id-a.id);
+  else items.sort((a,b)=>a.name.localeCompare(b.name));
+
+  document.getElementById('badge').textContent=data.length+' MON';
+  const grid=document.getElementById('grid');
+  if(!items.length){
+    grid.innerHTML=`<div class="empty"><div class="empty-icon">${data.length?'🔍':'🎮'}</div><p>${data.length?'No results for that search.':'No Pokémon yet — hit "+ Add Pokémon" to start!'}</p></div>`;
+    return;
+  }
+  grid.innerHTML=items.map(p=>{
+    const hpS=stoneSum(p.stones||[],'hp'), atkS=stoneSum(p.stones||[],'atk');
+    const rawHp=(p.hp||0)-hpS, rawAtk=(p.atk||0)-atkS;
+    const pills=st=>st.length
+      ?st.map(s=>{const tier=s.type.split('-')[1],icon=s.type.startsWith('hp')?'❤':'👊';return`<span class="stone-pill ${tier}">${icon} ${tier} +${s.val}</span>`}).join('')
+      :'<span class="none-txt">none</span>';
+    const bindots=[0,1,2].map(i=>`<div class="bingo-dot${i<(p.bingo||0)?' on':''}"></div>`).join('');
+    const movesHtml=(p.moves||[]).map(m=>{
+      const socks=Array.from({length:m.slots||0},(_,i)=>{const a=m.assigned&&m.assigned[i];return`<span class="socket-chip${a?' filled':''}">${a||'empty'}</span>`}).join('');
+      return`<div class="move-block"><div class="move-title">${esc(m.name||'Unnamed')} <span class="move-slots-lbl">${m.slots||0} slot${m.slots!==1?'s':''}</span></div><div class="sockets-row">${socks||'<span class="none-txt">no sockets</span>'}</div></div>`;
+    }).join('');
+    return`<div class="card">
+      <div class="card-top">
+        <div><div class="poke-name">${esc(p.name)}</div></div>
+        <div class="card-actions">
+          <button class="btn sm" onclick="openEdit('${p.id}')">Edit</button>
+          <button class="btn sm danger" onclick="del('${p.id}')">Del</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-block hp"><div class="lbl">❤ HP</div><div class="val">${p.hp||0}</div><div class="sub">raw ${rawHp} + ⬡ ${hpS}</div></div>
+        <div class="stat-block atk"><div class="lbl">👊 ATK</div><div class="val">${p.atk||0}</div><div class="sub">raw ${rawAtk} + ⬡ ${atkS}</div></div>
+        <div class="stat-block bingo"><div class="lbl">Bingo</div><div class="bingo-dots">${bindots}</div></div>
+      </div>
+      <div class="card-body">
+        <div class="section-lbl">HP stones</div><div class="stones-wrap">${pills((p.stones||[]).filter(s=>s.type.startsWith('hp')))}</div>
+        <div class="section-lbl">ATK stones</div><div class="stones-wrap">${pills((p.stones||[]).filter(s=>s.type.startsWith('atk')))}</div>
+        <div class="section-lbl">Moves</div>${movesHtml||'<span class="none-txt">none added</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAdd(){
+  editId=null;tStones=[];tMoves=[{name:'',slots:0,assigned:[]}];
+  document.getElementById('mtitle').textContent='ADD POKEMON';
+  document.getElementById('f-name').value='';
+  document.getElementById('f-hp').value='';
+  document.getElementById('f-atk').value='';
+  document.getElementById('f-bingo').value='0';
+  rStones();rMoves();
+  document.getElementById('overlay').classList.add('open');
+}
+function openEdit(id){
+  const p=data.find(x=>x.id==id);if(!p)return;
+  editId=id;
+  tStones=JSON.parse(JSON.stringify(p.stones||[]));
+  tMoves=JSON.parse(JSON.stringify(p.moves||[]));
+  if(!tMoves.length)tMoves=[{name:'',slots:0,assigned:[]}];
+  document.getElementById('mtitle').textContent='EDIT POKEMON';
+  document.getElementById('f-name').value=p.name||'';
+  document.getElementById('f-hp').value=p.hp||'';
+  document.getElementById('f-atk').value=p.atk||'';
+  document.getElementById('f-bingo').value=p.bingo||0;
+  rStones();rMoves();
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open')}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeModal()});
+
+function rStones(){
+  const opts=['hp-normal','hp-bronze','hp-silver','hp-gold','atk-normal','atk-bronze','atk-silver','atk-gold'];
+  document.getElementById('stones-list').innerHTML=tStones.map((s,i)=>
+    `<div class="stone-entry">
+      <select onchange="tStones[${i}].type=this.value">${opts.map(v=>`<option value="${v}"${s.type===v?' selected':''}>${v.startsWith('hp')?'❤':'👊'} ${v.split('-').slice(1).join(' ')}</option>`).join('')}</select>
+      <input type="number" value="${s.val}" min="0" oninput="tStones[${i}].val=+this.value">
+      <button class="btn sm danger" onclick="tStones.splice(${i},1);rStones()">✕</button>
+    </div>`
+  ).join('');
+}
+function addStone(){
+  tStones.push({type:document.getElementById('ns-type').value,val:+(document.getElementById('ns-val').value)||0});
+  document.getElementById('ns-val').value='';rStones();
+}
+
+function rMoves(){
+  document.getElementById('moves-sec').innerHTML=tMoves.map((m,mi)=>{
+    const sa=Array.from({length:m.slots||0},(_,si)=>
+      `<select oninput="tMoves[${mi}].assigned[${si}]=this.value">
+        <option value="">— empty —</option>
+        ${MS.map(s=>`<option value="${s}"${m.assigned&&m.assigned[si]===s?' selected':''}>${s}</option>`).join('')}
+      </select>`
+    ).join('');
+    return`<div class="move-form-block">
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:6px">
+        <div class="form-group" style="flex:2;margin:0"><label>Move ${mi+1}</label><input type="text" value="${esc(m.name||'')}" placeholder="e.g. Ember" oninput="tMoves[${mi}].name=this.value"></div>
+        <div class="form-group" style="flex:1;margin:0"><label>Sockets</label><select onchange="setSlots(${mi},+this.value)">${[0,1,2,3].map(n=>`<option value="${n}"${(m.slots||0)===n?' selected':''}>${n}</option>`).join('')}</select></div>
+        ${mi>0?`<button class="btn sm danger" onclick="tMoves.splice(${mi},1);rMoves()" style="margin-bottom:0">✕</button>`:''}
+      </div>
+      ${m.slots>0?`<div class="sock-row">${sa}</div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('add-move-btn').style.display=tMoves.length>=2?'none':'inline-block';
+}
+function setSlots(mi,n){
+  tMoves[mi].slots=n;
+  tMoves[mi].assigned=(tMoves[mi].assigned||[]).slice(0,n);
+  while(tMoves[mi].assigned.length<n)tMoves[mi].assigned.push('');
+  rMoves();
+}
+function addMove(){
+  if(tMoves.length>=2)return;
+  tMoves.push({name:'',slots:0,assigned:[]});rMoves();
+}
+
+function saveEntry(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('ENTER A NAME!');return}
+  const entry={
+    name,hp:+document.getElementById('f-hp').value||0,
+    atk:+document.getElementById('f-atk').value||0,
+    bingo:+document.getElementById('f-bingo').value||0,
+    stones:JSON.parse(JSON.stringify(tStones)),
+    moves:JSON.parse(JSON.stringify(tMoves))
+  };
+  if(editId){const i=data.findIndex(x=>x.id==editId);data[i]={...data[i],...entry}}
+  else data.push({id:Date.now(),...entry});
+  saveLocal();render();closeModal();
+  toast(editId?name+' UPDATED!':name+' ADDED!');
+}
+function del(id){
+  const p=data.find(x=>x.id==id);
+  if(!confirm('Delete '+(p?p.name:'this Pokémon')+'?'))return;
+  data=data.filter(x=>x.id!=id);saveLocal();render();toast('DELETED.');
+}
+
+render();
+</script>
+</body>
+</html>
